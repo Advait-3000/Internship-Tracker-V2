@@ -1,0 +1,121 @@
+/* ============================================================
+   Internship Tracker – Global Design Tokens & Base Styles
+   Located at: src/shared/styles/index.css
+   ============================================================ */
+
+/* ============================================================
+   Internship Tracker – Global Design Tokens & Base Styles
+   Located at: src/shared/styles/index.css
+   ============================================================ */
+
+/* ================================
+   Global Design System
+================================ */
+:root {
+
+  /* ===== Brand ===== */
+
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-light: #DBEAFE;
+
+  /* ===== Accent Colors ===== */
+
+  --green: #34A853;
+  --green-light: #DCFCE7;
+
+  --yellow: #F4B400;
+  --yellow-light: #FEF3C7;
+
+  --purple: #7C4DFF;
+  --purple-light: #EDE9FE;
+
+  --cyan: #29C5F6;
+  --cyan-light: #CFFAFE;
+
+  --red: #EF4444;
+  --red-light: #FEE2E2;
+
+  /* ===== Background ===== */
+
+  --background: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-hover: #F1F5F9;
+  --sidebar: #FFFFFF;
+
+  /* ===== Text ===== */
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --text-white: #FFFFFF;
+
+  /* ===== Border ===== */
+
+  --border: #E2E8F0;
+  --border-light: #F1F5F9;
+
+  /* ===== Status ===== */
+
+  --success: #16A34A;
+  --warning: #F59E0B;
+  --danger: #DC2626;
+  --info: #2563EB;
+
+  /* ===== Shadows ===== */
+
+  --shadow-sm: 0 1px 3px rgba(15,23,42,.08);
+  --shadow-md: 0 8px 24px rgba(15,23,42,.08);
+  --shadow-lg: 0 20px 40px rgba(15,23,42,.10);
+
+  /* ===== Radius ===== */
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* ===== Typography ===== */
+
+  --font-heading: "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-base: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 32px;
+  --fs-4xl: 48px;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* ===== Layout ===== */
+
+  --sidebar-width: 220px;
+  --header-height: 72px;
+  --container-padding: 24px;
+  --card-padding: 24px;
+
+  /* ===== Animation ===== */
+
+  --transition-fast: .2s ease;
+  --transition: .3s ease;
+
+  /* ===== Z Index ===== */
+
+  --z-sidebar: 100;
+  --z-navbar: 200;
+  --z-dropdown: 500;
+  --z-modal: 1000;
+}
+
+body{
+   background-color: var(--primary-light);
+   color: var(--text-primary);
+}
