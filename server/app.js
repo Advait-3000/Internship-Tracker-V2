@@ -1,66 +1,45 @@
-import "dotenv/config";
 import express from "express";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import compression from "compression";
-import { v4 as uuidv4 } from "uuid";
-
-import corsMiddleware from "./src/config/cors.js";
-import routeMap from "./src/routeMap.js";
+import { randomUUID } from "node:crypto";
+import { rateLimit } from "express-rate-limit";
+import cors from "./src/config/cors.js";
+import router from "./src/routeMap.js";
+import { connectDB } from "./src/config/db.js";
 import { errorHandler } from "./src/middlewares/error.middleware.js";
-import { morganMiddleware } from "./src/middlewares/logger.middleware.js";
-import { apiLimiter } from "./src/middlewares/rateLimiter.middleware.js";
-
 const app = express();
-
-// ===============================
-// Security & Utility Middlewares
-// ===============================
-app.use(helmet());
-app.use(compression());
-app.use(corsMiddleware);
-
-// Add Request ID
+app.disable("x-powered-by");
 app.use((req, res, next) => {
-  req.id = uuidv4();
-  res.setHeader("X-Request-ID", req.id);
+  req.id = randomUUID();
+  res.set({ "X-Request-ID": req.id, "Cache-Control": "no-store" });
   next();
 });
-
-app.use(morganMiddleware);
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
-// app.use(apiLimiter);
-
-// ===============================
-// Health Check
-// ===============================
-app.get("/", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "API is running successfully 🚀",
-  });
+app.use(helmet(), cors, compression());
+app.get("/", (req, res) => res.json({ success: true }));
+app.get("/ready", async (req, res) => {
+  try {
+    await connectDB();
+    res.json({ success: true });
+  } catch {
+    res.status(503).json({ success: false });
+  }
 });
-
-// ===============================
-// API Routes
-// ===============================
-app.use("/api", routeMap);
-
-// ===============================
-// 404 Handler
-// ===============================
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "Route not found",
-  });
-});
-
-// ===============================
-// Global Error Handler
-// ===============================
+app.use(
+  "/api",
+  rateLimit({
+    windowMs: 60000,
+    limit: 180,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, message: "Too many requests" },
+  }),
+  express.json({ limit: "100kb" }),
+  cookieParser(),
+  router,
+);
+app.use((req, res) =>
+  res.status(404).json({ success: false, message: "Route not found" }),
+);
 app.use(errorHandler);
-
 export default app;

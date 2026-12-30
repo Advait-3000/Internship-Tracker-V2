@@ -1,31 +1,34 @@
-import axios from 'axios';
+import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "") || "/api",
+  withCredentials: true,
+  timeout: 15000,
 });
-
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
+let refresh;
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response && error.response.status === 401) {
-      localStorage.removeItem('token');
+  async (error) => {
+    const config = error.config;
+    if (
+      error.response?.status !== 401 ||
+      !config ||
+      config.retried ||
+      (config.url.startsWith("/auth/") && config.url !== "/auth/me")
+    )
+      throw error;
+    config.retried = true;
+    try {
+      refresh ??= api.post("/auth/refresh-token").finally(() => {
+        refresh = null;
+      });
+      await refresh;
+    } catch (failure) {
+      if (failure.response?.status === 401)
+        window.dispatchEvent(new Event("session-expired"));
+      throw failure;
     }
-    return Promise.reject(error);
-  }
+    return api(config);
+  },
 );
-
 export default api;

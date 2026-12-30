@@ -1,82 +1,73 @@
 import { Router } from "express";
-
-import authRoutes from "./routes/authRoutes.js";
+import { verifyJWT } from "./middlewares/auth.middleware.js";
+import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/usersRoutes.js";
-import profileRoutes from "./routes/profileRoutes.js";
-import weeklyReportRoutes from "./routes/weeklyReports.routes.js";
-import learningOutcomeRoutes from "./routes/learningOutcomes.routes.js";
-import studentChallengeRoutes from "./routes/studentChallenges.routes.js";
-
-// import departmentRoutes from "./routes/departments.routes.js";
-// import branchRoutes from "./routes/branches.routes.js";
-// import academicYearRoutes from "./routes/academicYears.routes.js";
-// import divisionRoutes from "./routes/divisions.routes.js";
-// import semesterRoutes from "./routes/semesters.routes.js";
-
-// import studentStatusRoutes from "./routes/studentStatuses.routes.js";
-
-// import internshipModeRoutes from "./routes/internshipModes.routes.js";
-// import internshipTypeRoutes from "./routes/internshipTypes.routes.js";
-// import internshipStatusRoutes from "./routes/internshipStatuses.routes.js";
-// import projectStatusRoutes from "./routes/projectStatuses.routes.js";
-// import documentTypeRoutes from "./routes/documentTypes.routes.js";
-// import challengeTypeRoutes from "./routes/challengeTypes.routes.js";
-
-// import companyRoutes from "./routes/companies.routes.js";
-// import companyMentorRoutes from "./routes/companyMentors.routes.js";
-// import facultyMentorRoutes from "./routes/facultyMentors.routes.js";
-
-// import internshipRoutes from "./routes/internships.routes.js";
-// import projectRoutes from "./routes/projects.routes.js";
-// import dailyWorkLogRoutes from "./routes/dailyWorkLogs.routes.js";
-// import mentorReviewRoutes from "./routes/mentorReviews.routes.js";
-// import finalFeedbackRoutes from "./routes/finalFeedback.routes.js";
-// import documentRoutes from "./routes/documents.routes.js";
-// import notificationRoutes from "./routes/notifications.routes.js";
-
-// import dashboardRoutes from "./routes/dashboard.routes.js";
-// import excelRoutes from "./routes/excel.routes.js";
-// import reportRoutes from "./routes/report.routes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
+import departmentsRoutes from "./routes/departmentsRoutes.js";
+import branchesRoutes from "./routes/branchesRoutes.js";
+import academicYearsRoutes from "./routes/academicYearsRoutes.js";
+import divisionsRoutes from "./routes/divisionsRoutes.js";
+import semestersRoutes from "./routes/semestersRoutes.js";
+import studentStatusesRoutes from "./routes/studentStatusesRoutes.js";
+import internshipModesRoutes from "./routes/internshipModesRoutes.js";
+import internshipTypesRoutes from "./routes/internshipTypesRoutes.js";
+import internshipStatusesRoutes from "./routes/internshipStatusesRoutes.js";
+import projectStatusesRoutes from "./routes/projectStatusesRoutes.js";
+import challengeTypesRoutes from "./routes/challengeTypesRoutes.js";
+import documentTypesRoutes from "./routes/documentTypesRoutes.js";
+import companiesRoutes from "./routes/companiesRoutes.js";
+import facultyMentorsRoutes from "./routes/facultyMentorsRoutes.js";
+import companyMentorsRoutes from "./routes/companyMentorsRoutes.js";
+import rolesRoutes from "./routes/rolesRoutes.js";
+import internshipsRoutes from "./routes/internshipsRoutes.js";
+import projectsRoutes from "./routes/projectsRoutes.js";
+import dailyWorkLogsRoutes from "./routes/dailyWorkLogsRoutes.js";
+import weeklyReportsRoutes from "./routes/weeklyReportsRoutes.js";
+import learningOutcomesRoutes from "./routes/learningOutcomesRoutes.js";
+import studentChallengesRoutes from "./routes/studentChallengesRoutes.js";
+import documentsRoutes from "./routes/documentsRoutes.js";
+import finalFeedbackRoutes from "./routes/finalFeedbackRoutes.js";
+import mentorReviewsRoutes from "./routes/mentorReviewsRoutes.js";
+import notificationsRoutes from "./routes/notificationsRoutes.js";
+import applicationsRoutes from "./routes/applicationsRoutes.js";
 
 const router = Router();
-
 router.use("/auth", authRoutes);
-router.use("/users", userRoutes);
-router.use("/profiles", profileRoutes);
-router.use("/weekly-reports", weeklyReportRoutes);
-router.use("/learning-outcomes", learningOutcomeRoutes);
-router.use("/student-challenges", studentChallengeRoutes);
 
-// router.use("/departments", departmentRoutes);
-// router.use("/branches", branchRoutes);
-// router.use("/academic-years", academicYearRoutes);
-// router.use("/divisions", divisionRoutes);
-// router.use("/semesters", semesterRoutes);
-
-// router.use("/student-statuses", studentStatusRoutes);
-
-// router.use("/internship-modes", internshipModeRoutes);
-// router.use("/internship-types", internshipTypeRoutes);
-// router.use("/internship-statuses", internshipStatusRoutes);
-// router.use("/project-statuses", projectStatusRoutes);
-// router.use("/document-types", documentTypeRoutes);
-// router.use("/challenge-types", challengeTypeRoutes);
-
-// router.use("/companies", companyRoutes);
-// router.use("/company-mentors", companyMentorRoutes);
-// router.use("/faculty-mentors", facultyMentorRoutes);
-
-// router.use("/internships", internshipRoutes);
-// router.use("/projects", projectRoutes);
-// router.use("/daily-work-logs", dailyWorkLogRoutes);
-
-// router.use("/mentor-reviews", mentorReviewRoutes);
-// router.use("/final-feedbacks", finalFeedbackRoutes);
-// router.use("/documents", documentRoutes);
-// router.use("/notifications", notificationRoutes);
-
-// router.use("/dashboard", dashboardRoutes);
-// router.use("/excel", excelRoutes);
-// router.use("/reports", reportRoutes);
+router.use(verifyJWT);
+router.use(userRoutes);
+router.use("/dashboard", dashboardRoutes);
+router.use("/departments", departmentsRoutes);
+router.use("/branches", branchesRoutes);
+router.use("/academic-years", academicYearsRoutes);
+router.use("/divisions", divisionsRoutes);
+router.use("/semesters", semestersRoutes);
+router.use("/student-statuses", studentStatusesRoutes);
+router.use("/internship-modes", internshipModesRoutes);
+router.use("/internship-types", internshipTypesRoutes);
+router.use("/internship-statuses", internshipStatusesRoutes);
+router.use("/project-statuses", projectStatusesRoutes);
+router.use("/challenge-types", challengeTypesRoutes);
+router.use("/document-types", documentTypesRoutes);
+router.use("/companies", companiesRoutes);
+router.use("/faculty-mentors", facultyMentorsRoutes);
+router.use("/company-mentors", companyMentorsRoutes);
+router.use("/mentors", companyMentorsRoutes);
+router.use("/roles", rolesRoutes);
+router.use("/internships", internshipsRoutes);
+router.use("/projects", projectsRoutes);
+router.use("/daily-work-logs", dailyWorkLogsRoutes);
+router.use("/attendance", dailyWorkLogsRoutes);
+router.use("/weekly-reports", weeklyReportsRoutes);
+router.use("/reports", weeklyReportsRoutes);
+router.use("/learning-outcomes", learningOutcomesRoutes);
+router.use("/student-challenges", studentChallengesRoutes);
+router.use("/documents", documentsRoutes);
+router.use("/final-feedback", finalFeedbackRoutes);
+router.use("/final-feedbacks", finalFeedbackRoutes);
+router.use("/mentor-reviews", mentorReviewsRoutes);
+router.use("/evaluations", mentorReviewsRoutes);
+router.use("/notifications", notificationsRoutes);
+router.use("/applications", applicationsRoutes);
 
 export default router;

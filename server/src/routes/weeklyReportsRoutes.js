@@ -1,14 +1,14 @@
 import { Router } from "express";
 import WeeklyReportController from "../controllers/weeklyReportController.js";
-import { verifyJWT } from "../middlewares/authMiddleware.js";
 
 const router = Router();
 
-router.use(verifyJWT);
-
-router.post("/", WeeklyReportController.createWeeklyReport);
 router.get("/", WeeklyReportController.getWeeklyReports);
 router.get("/:id", WeeklyReportController.getWeeklyReportById);
+router.post("/", WeeklyReportController.createWeeklyReport);
 router.put("/:id", WeeklyReportController.updateWeeklyReport);
+router.patch("/:id", WeeklyReportController.updateWeeklyReport);
+router.delete("/:id", WeeklyReportController.deleteWeeklyReport);
+router.post("/generate", WeeklyReportController.generateSummary);
 
 export default router;

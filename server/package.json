@@ -8,7 +8,9 @@
     "start": "node server.js",
     "test": "node --test",
     "push": "drizzle-kit push --config=./src/config/drizzle.config.js",
-    "pull": "drizzle-kit pull",
+    "pull": "drizzle-kit pull --config=./src/config/drizzle.config.js",
+    "generate": "drizzle-kit generate --config=./src/config/drizzle.config.js",
+    "migrate": "drizzle-kit migrate --config=./src/config/drizzle.config.js",
     "seed": "node src/drizzle/seed/index.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -43,5 +45,6 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
-  }
+  },
+  "type": "module"
 }

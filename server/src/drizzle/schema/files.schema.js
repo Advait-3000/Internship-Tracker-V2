@@ -1,4 +1,11 @@
-import { pgTable, uuid, varchar, integer, timestamp, text } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  uuid,
+  varchar,
+  integer,
+  timestamp,
+  text,
+} from "drizzle-orm/pg-core";
 
 export const files = pgTable("files", {
   id: uuid("id").defaultRandom().primaryKey(),

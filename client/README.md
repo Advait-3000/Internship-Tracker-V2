@@ -16,7 +16,8 @@ npm run dev        # starts Vite dev server at http://localhost:5173
 Create a `.env` file in the `client/` directory:
 
 ```env
-VITE_API_URL=http://localhost:5000/api
+VITE_API_URL=/api
+DEV_API_TARGET=http://localhost:5000
 ```
 
 | Script            | What it does                                    |
@@ -601,12 +602,14 @@ import Button from '@/shared/components/ui/Button';  // uses index.js
 The frontend expects these API conventions:
 
 ### Base URL
-Configured via `VITE_API_URL` → defaults to `http://localhost:5000/api`
+
+For local development, set DEV_API_TARGET in client/.env to the local server origin and restart Vite. The browser sends requests to /api through the development proxy.
+
+For separate deployments, set VITE_API_URL=https://api.example.com/api in the frontend build environment or client/.env.production. Replace the example domain with the deployed backend host. Rebuild and redeploy the client after changes. Use /api only if your production host proxies that path to the API. Never include credentials in VITE_ variables.
 
 ### Authentication
-- Login returns `{ user, token }` — token is stored in `localStorage` as `"token"`
-- Every subsequent request sends `Authorization: Bearer <token>`
-- On 401 response, the token is automatically cleared
+
+Set CLIENT_URL on the backend to the exact frontend origin, for example https://app.example.com, without a trailing slash. Use HTTPS and NODE_ENV=production. Sessions use HTTP-only cookies. Keep both origins on the same site or use a same-origin proxy to avoid cross-site cookie restrictions.
 
 ### API Modules and Their Expected Endpoints
 

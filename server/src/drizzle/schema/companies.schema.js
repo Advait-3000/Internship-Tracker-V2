@@ -1,6 +1,10 @@
+import { users } from "./users.schema.js";
 import { pgTable, uuid, varchar, text, timestamp } from "drizzle-orm/pg-core";
 
 export const companies = pgTable("companies", {
+  userId: uuid("user_id")
+    .unique()
+    .references(() => users.id),
   id: uuid("id").defaultRandom().primaryKey(),
   companyName: varchar("company_name", { length: 255 }).notNull(),
   address: text("address"),

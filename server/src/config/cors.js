@@ -1,10 +1,10 @@
 import cors from "cors";
-
-const corsOptions = {
-  origin: process.env.CLIENT_URL || "http://localhost:5173",
+import { env } from "./env.js";
+import { ApiError } from "../utils/ApiError.js";
+export default cors({
   credentials: true,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-};
-
-export default cors(corsOptions);
+  origin(origin, done) {
+    if (!origin || origin === env.CLIENT_URL) return done(null, true);
+    done(new ApiError(403, "Origin not allowed"));
+  },
+});

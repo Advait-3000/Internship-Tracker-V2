@@ -3,7 +3,9 @@ import { departments } from "./departments.schema.js";
 
 export const branches = pgTable("branches", {
   id: uuid("id").defaultRandom().primaryKey(),
-  departmentId: uuid("department_id").notNull().references(() => departments.id),
+  departmentId: uuid("department_id")
+    .notNull()
+    .references(() => departments.id),
   branchName: varchar("branch_name", { length: 255 }).notNull(),
   description: text("description"),
 });

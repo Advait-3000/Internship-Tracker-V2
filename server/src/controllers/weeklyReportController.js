@@ -3,24 +3,50 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 class WeeklyReportController {
-  createWeeklyReport = asyncHandler(async (req, res) => {
-    const report = await WeeklyReportService.createWeeklyReport(req.body);
-    res.status(201).json(new ApiResponse(201, report, "Weekly report created successfully"));
-  });
-
   getWeeklyReports = asyncHandler(async (req, res) => {
-    const reports = await WeeklyReportService.getWeeklyReports(req.query, req.user);
-    res.status(200).json(new ApiResponse(200, reports, "Weekly reports retrieved successfully"));
+    const { records, page, limit, hasMore } =
+      await WeeklyReportService.getWeeklyReports(req.query, req.user);
+    res
+      .status(200)
+      .json({ ...new ApiResponse(200, records), page, limit, hasMore });
   });
 
   getWeeklyReportById = asyncHandler(async (req, res) => {
-    const report = await WeeklyReportService.getWeeklyReportById(req.params.id, req.user);
-    res.status(200).json(new ApiResponse(200, report, "Weekly report retrieved successfully"));
+    const result = await WeeklyReportService.getWeeklyReportById(
+      req.params.id,
+      req.user,
+    );
+    res.status(200).json(new ApiResponse(200, result));
+  });
+
+  createWeeklyReport = asyncHandler(async (req, res) => {
+    const result = await WeeklyReportService.createWeeklyReport(
+      req.body,
+      req.user,
+    );
+    res.status(201).json(new ApiResponse(201, result));
   });
 
   updateWeeklyReport = asyncHandler(async (req, res) => {
-    const updatedReport = await WeeklyReportService.updateWeeklyReport(req.params.id, req.body);
-    res.status(200).json(new ApiResponse(200, updatedReport, "Weekly report updated successfully"));
+    const result = await WeeklyReportService.updateWeeklyReport(
+      req.params.id,
+      req.body,
+      req.user,
+    );
+    res.status(200).json(new ApiResponse(200, result));
+  });
+
+  deleteWeeklyReport = asyncHandler(async (req, res) => {
+    await WeeklyReportService.deleteWeeklyReport(req.params.id, req.user);
+    res.sendStatus(204);
+  });
+
+  generateSummary = asyncHandler(async (req, res) => {
+    const result = await WeeklyReportService.generateSummary(
+      req.body,
+      req.user,
+    );
+    res.status(200).json(new ApiResponse(200, result));
   });
 }
 

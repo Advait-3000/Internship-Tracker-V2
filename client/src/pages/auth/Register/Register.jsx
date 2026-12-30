@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { getOptions } from "@/features/auth/api/auth.api";
+import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import useAuth from "@/features/auth/hooks/useAuth";
 import { getDashboardRouteForRole } from "@/features/auth/utils/auth.utils";
@@ -15,18 +16,27 @@ const Register = () => {
   const { register, loading } = useAuth();
   const [errorMsg, setErrorMsg] = useState("");
 
+  const [options, setOptions] = useState({});
+  useEffect(() => {
+    getOptions()
+      .then(setOptions)
+      .catch(() =>
+        setErrorMsg("Could not load academic options. Please reload."),
+      );
+  }, []);
   const [formData, setFormData] = useState({
     fullName: "",
+    password: "",
     email: "",
-    department: "",
-    universityRegNo: "",
-    rollNo: "",
-    academicYear: "",
-    division: "",
-    semester: "",
-    residentialAddress: "",
+    departmentId: "",
+    universityRegistrationNumber: "",
+    rollNumber: "",
+    academicYearId: "",
+    divisionId: "",
+    semesterId: "",
+    address: "",
     dateOfBirth: "",
-    mobileNo: "",
+    mobileNumber: "",
     gender: "",
   });
 
@@ -39,19 +49,21 @@ const Register = () => {
     e.preventDefault();
     setErrorMsg("");
     try {
-      const userData = {
-        name: formData.fullName,
-        email: formData.email,
-        password: formData.mobileNo || "DefaultPass123!", // fallback if mobile empty
-        role: "student",
-        ...formData,
-      };
+      const userData = Object.fromEntries(
+        Object.entries(formData).filter(([, value]) => value !== ""),
+      );
       const data = await register(userData);
-      const redirectPath = getDashboardRouteForRole(data?.user?.role || "student");
+      const redirectPath = getDashboardRouteForRole(
+        data?.user?.role || "student",
+      );
       navigate(redirectPath);
     } catch (err) {
       console.error("Registration failed:", err);
-      setErrorMsg(err?.response?.data?.message || err?.message || "Registration failed. Please check your inputs.");
+      setErrorMsg(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Registration failed. Please check your inputs.",
+      );
     }
   };
 
@@ -63,7 +75,10 @@ const Register = () => {
   return (
     <div
       className="min-h-screen w-full flex items-center justify-center relative overflow-hidden bg-[#f8fbff]"
-      style={{ background: "linear-gradient(135deg, #f2f7ff 0%, #f8fbff 50%, #f0f6fe 100%)" }}
+      style={{
+        background:
+          "linear-gradient(135deg, #f2f7ff 0%, #f8fbff 50%, #f0f6fe 100%)",
+      }}
     >
       {/* ── AUM Logo – top left ── */}
       <img
@@ -93,8 +108,6 @@ const Register = () => {
         className="absolute top-4 right-6 md:top-6 md:right-55 w-44 sm:w-56 md:w-64 object-contain select-none pointer-events-none z-10"
       />
 
-    
-
       {/* ── Sunil Rane – bottom right ── */}
       <img
         src={sunilRane}
@@ -105,17 +118,21 @@ const Register = () => {
 
       {/* ── Main content wrapper ── */}
       <div className="relative z-30 w-full max-w-2xl mx-4 my-8">
-
         {/* ── Form Card ── */}
         <div className="bg-white rounded-2xl shadow-2xl border border-blue-100/80 overflow-hidden">
           {/* Card header */}
           <div
             className="px-6 py-3.5 text-center"
-            style={{ background: "linear-gradient(90deg, #1a2a6e 0%, #23408e 100%)" }}
+            style={{
+              background: "linear-gradient(90deg, #1a2a6e 0%, #23408e 100%)",
+            }}
           >
             <h1
               className="text-base font-bold text-white tracking-wide"
-              style={{ fontFamily: "'Oswald', sans-serif", letterSpacing: "0.06em" }}
+              style={{
+                fontFamily: "'Oswald', sans-serif",
+                letterSpacing: "0.06em",
+              }}
             >
               Create New Profile
             </h1>
@@ -157,25 +174,43 @@ const Register = () => {
               />
             </div>
 
-            {/* Department + University Reg No */}
+            <label className={labelClass}>
+              Password
+              <input
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                minLength={10}
+                placeholder="At least 10 characters"
+                className={inputClass}
+                required
+                value={formData.password}
+                onChange={handleChange}
+              />
+            </label>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelClass}>Department</label>
-                <input
-                  name="department"
-                  type="text"
-                  value={formData.department}
+                <select
+                  name="departmentId"
+                  value={formData.departmentId}
                   onChange={handleChange}
-                  placeholder="e.g., Be – CMPH"
                   className={inputClass}
-                />
+                >
+                  <option value="">Select an option</option>
+                  {options.department?.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className={labelClass}>University Reg No.</label>
                 <input
-                  name="universityRegNo"
+                  name="universityRegistrationNumber"
                   type="text"
-                  value={formData.universityRegNo}
+                  value={formData.universityRegistrationNumber}
                   onChange={handleChange}
                   placeholder="e.g., 1432"
                   className={inputClass}
@@ -188,9 +223,9 @@ const Register = () => {
               <div>
                 <label className={labelClass}>Roll No.</label>
                 <input
-                  name="rollNo"
+                  name="rollNumber"
                   type="text"
-                  value={formData.rollNo}
+                  value={formData.rollNumber}
                   onChange={handleChange}
                   placeholder="e.g., 2"
                   className={inputClass}
@@ -198,14 +233,19 @@ const Register = () => {
               </div>
               <div>
                 <label className={labelClass}>Academic Year</label>
-                <input
-                  name="academicYear"
-                  type="text"
-                  value={formData.academicYear}
+                <select
+                  name="academicYearId"
+                  value={formData.academicYearId}
                   onChange={handleChange}
-                  placeholder="e.g., 2024 – 2028"
                   className={inputClass}
-                />
+                >
+                  <option value="">Select an option</option>
+                  {options.academicYear?.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -213,25 +253,35 @@ const Register = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelClass}>Division</label>
-                <input
-                  name="division"
-                  type="text"
-                  value={formData.division}
+                <select
+                  name="divisionId"
+                  value={formData.divisionId}
                   onChange={handleChange}
-                  placeholder="e.g., SE – 1"
                   className={inputClass}
-                />
+                >
+                  <option value="">Select an option</option>
+                  {options.division?.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className={labelClass}>Semester</label>
-                <input
-                  name="semester"
-                  type="text"
-                  value={formData.semester}
+                <select
+                  name="semesterId"
+                  value={formData.semesterId}
                   onChange={handleChange}
-                  placeholder="e.g., Sem 3"
                   className={inputClass}
-                />
+                >
+                  <option value="">Select an option</option>
+                  {options.semester?.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -239,9 +289,9 @@ const Register = () => {
             <div>
               <label className={labelClass}>Residential Address</label>
               <input
-                name="residentialAddress"
+                name="address"
                 type="text"
-                value={formData.residentialAddress}
+                value={formData.address}
                 onChange={handleChange}
                 placeholder="e.g., ..."
                 className={inputClass}
@@ -254,7 +304,7 @@ const Register = () => {
                 <label className={labelClass}>Date Of Birth</label>
                 <input
                   name="dateOfBirth"
-                  type="text"
+                  type="date"
                   value={formData.dateOfBirth}
                   onChange={handleChange}
                   placeholder="e.g., 06/09/2006"
@@ -264,9 +314,9 @@ const Register = () => {
               <div>
                 <label className={labelClass}>Mobile No.</label>
                 <input
-                  name="mobileNo"
+                  name="mobileNumber"
                   type="text"
-                  value={formData.mobileNo}
+                  value={formData.mobileNumber}
                   onChange={handleChange}
                   placeholder="e.g., 9321489957"
                   className={inputClass}
@@ -279,7 +329,10 @@ const Register = () => {
               <label className={labelClass}>Gender :</label>
               <div className="flex items-center gap-5 mt-1">
                 {["Male", "Female", "Others"].map((g) => (
-                  <label key={g} className="flex items-center gap-1.5 cursor-pointer text-xs text-gray-700">
+                  <label
+                    key={g}
+                    className="flex items-center gap-1.5 cursor-pointer text-xs text-gray-700"
+                  >
                     <input
                       type="radio"
                       name="gender"
@@ -299,7 +352,9 @@ const Register = () => {
               type="submit"
               disabled={loading}
               className="w-full py-2.5 rounded-lg text-white text-sm font-bold tracking-wide transition-all duration-150 hover:opacity-90 active:scale-[0.99] disabled:opacity-60"
-              style={{ background: "linear-gradient(90deg, #1a2a6e 0%, #23408e 100%)" }}
+              style={{
+                background: "linear-gradient(90deg, #1a2a6e 0%, #23408e 100%)",
+              }}
             >
               {loading ? "Creating..." : "Create Profile"}
             </button>
@@ -307,11 +362,13 @@ const Register = () => {
             {/* Sign in link */}
             <p className="text-center text-[11px] text-gray-500 pt-1">
               Already have an account?{" "}
-              <Link to="/login" className="text-blue-700 font-semibold hover:underline">
+              <Link
+                to="/login"
+                className="text-blue-700 font-semibold hover:underline"
+              >
                 Sign in
               </Link>
             </p>
-
           </form>
         </div>
       </div>
@@ -320,4 +377,3 @@ const Register = () => {
 };
 
 export default Register;
-

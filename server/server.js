@@ -1,22 +1,53 @@
-import "dotenv/config";
-
 import app from "./app.js";
-import { connectDB } from "./src/config/db.js";
+import { env } from "./src/config/env.js";
+import { connectDB, pool } from "./src/config/db.js";
 
-const PORT = process.env.PORT || 3000;
-
-const startServer = async () => {
+async function startServer() {
   try {
     await connectDB();
-
-    app.listen(PORT, () => {
-      console.log(`🚀 Server running on http://localhost:${PORT}`);
-    });
+    console.log("PostgreSQL connected");
   } catch (error) {
-    console.error("❌ Failed to start server");
-    console.error(error);
-    process.exit(1);
-  }
-};
+    const reason = error.code || "connection timeout";
+    console.error(
+      "PostgreSQL unavailable (%s). Check DATABASE_URL and network access.",
+      reason,
+    );
 
-startServer();
+    if (env.NODE_ENV !== "development") {
+      await pool.end();
+      process.exitCode = 1;
+      return;
+    }
+
+    console.warn(
+      "Development mode: database requests will retry on demand. Check /ready for availability.",
+    );
+  }
+
+  const server = app.listen(env.PORT);
+  server.once("listening", () => {
+    console.log("API listening at http://localhost:%d", env.PORT);
+  });
+
+  server.requestTimeout = 30000;
+  server.headersTimeout = 15000;
+  server.on("error", async (error) => {
+    console.error("Cannot listen on port %d (%s)", env.PORT, error.code);
+    process.exitCode = 1;
+    await pool.end();
+  });
+
+  let closing = false;
+  function shutdown() {
+    if (closing) return;
+    closing = true;
+    setTimeout(() => process.exit(1), 20000).unref();
+    server.close(() => pool.end());
+  }
+
+  process.once("SIGTERM", shutdown);
+  process.once("SIGINT", shutdown);
+}
+
+await startServer();
+

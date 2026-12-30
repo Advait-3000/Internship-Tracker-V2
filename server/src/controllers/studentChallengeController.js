@@ -3,24 +3,45 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 class StudentChallengeController {
-  createStudentChallenge = asyncHandler(async (req, res) => {
-    const challenge = await StudentChallengeService.createStudentChallenge(req.body);
-    res.status(201).json(new ApiResponse(201, challenge, "Student challenge created successfully"));
-  });
-
   getStudentChallenges = asyncHandler(async (req, res) => {
-    const challenges = await StudentChallengeService.getStudentChallenges(req.query, req.user);
-    res.status(200).json(new ApiResponse(200, challenges, "Student challenges retrieved successfully"));
+    const { records, page, limit, hasMore } =
+      await StudentChallengeService.getStudentChallenges(req.query, req.user);
+    res
+      .status(200)
+      .json({ ...new ApiResponse(200, records), page, limit, hasMore });
   });
 
   getStudentChallengeById = asyncHandler(async (req, res) => {
-    const challenge = await StudentChallengeService.getStudentChallengeById(req.params.id, req.user);
-    res.status(200).json(new ApiResponse(200, challenge, "Student challenge retrieved successfully"));
+    const result = await StudentChallengeService.getStudentChallengeById(
+      req.params.id,
+      req.user,
+    );
+    res.status(200).json(new ApiResponse(200, result));
+  });
+
+  createStudentChallenge = asyncHandler(async (req, res) => {
+    const result = await StudentChallengeService.createStudentChallenge(
+      req.body,
+      req.user,
+    );
+    res.status(201).json(new ApiResponse(201, result));
   });
 
   updateStudentChallenge = asyncHandler(async (req, res) => {
-    const updatedChallenge = await StudentChallengeService.updateStudentChallenge(req.params.id, req.body);
-    res.status(200).json(new ApiResponse(200, updatedChallenge, "Student challenge updated successfully"));
+    const result = await StudentChallengeService.updateStudentChallenge(
+      req.params.id,
+      req.body,
+      req.user,
+    );
+    res.status(200).json(new ApiResponse(200, result));
+  });
+
+  deleteStudentChallenge = asyncHandler(async (req, res) => {
+    await StudentChallengeService.deleteStudentChallenge(
+      req.params.id,
+      req.user,
+    );
+    res.sendStatus(204);
   });
 }
 

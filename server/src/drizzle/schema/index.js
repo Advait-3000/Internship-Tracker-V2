@@ -25,3 +25,5 @@ export * from "./documentTypes.schema.js";
 export * from "./documents.schema.js";
 export * from "./finalFeedback.schema.js";
 export * from "./notifications.schema.js";
+
+export * from "./applications.schema.js";

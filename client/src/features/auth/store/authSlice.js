@@ -1,40 +1,29 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  user: JSON.parse(localStorage.getItem('user')) || null,
-  token: localStorage.getItem('token') || null,
-  isAuthenticated: !!localStorage.getItem('token'),
+  user: null,
+  isAuthenticated: false,
   loading: false,
   error: null,
 };
-
 const authSlice = createSlice({
-  name: 'auth',
+  name: "auth",
   initialState,
   reducers: {
-    setCredentials: (state, action) => {
-      const { user, token } = action.payload;
-      state.user = user;
-      state.token = token;
+    setCredentials(state, { payload }) {
+      state.user = payload.user;
       state.isAuthenticated = true;
-      localStorage.setItem('user', JSON.stringify(user));
-      localStorage.setItem('token', token);
+      state.error = null;
     },
-    logout: (state) => {
-      state.user = null;
-      state.token = null;
-      state.isAuthenticated = false;
-      localStorage.removeItem('user');
-      localStorage.removeItem('token');
+    logout: () => initialState,
+    setLoading(state, { payload }) {
+      state.loading = payload;
     },
-    setLoading: (state, action) => {
-      state.loading = action.payload;
-    },
-    setError: (state, action) => {
-      state.error = action.payload;
+    setError(state, { payload }) {
+      state.error = payload;
     },
   },
 });
-
-export const { setCredentials, logout, setLoading, setError } = authSlice.actions;
+export const { setCredentials, logout, setLoading, setError } =
+  authSlice.actions;
 export default authSlice.reducer;
